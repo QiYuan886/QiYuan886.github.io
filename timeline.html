@@ -54,7 +54,7 @@
             transform: translateY(0);
         }
 
-        /* ---------- 返回按钮（沿用首页 nav-item 的交互） ---------- */
+        /* ---------- 返回按钮 ---------- */
         .back-btn {
             display: inline-flex;
             align-items: center;
@@ -175,7 +175,7 @@
             margin-left: auto;
         }
 
-        /* 未来节点的虚线样式（可选使用） */
+        /* 未来 / 待定节点 */
         .tl-item.future::after {
             border-style: dashed;
             border-color: var(--muted);
@@ -185,7 +185,7 @@
             color: var(--muted);
         }
 
-        /* ---------- 移动端：单侧靠左 ---------- */
+        /* ---------- 移动端 ---------- */
         @media (max-width: 720px) {
             .wrap {
                 padding: 40px 20px 72px;
@@ -240,7 +240,8 @@
 
 const canvas = document.getElementById('starfield');
 const ctx = canvas.getContext('2d');
-let w, h, stars = [], meteors = [];
+let w, h;
+const stars = [], meteors = [];
 
 function resize() {
     w = canvas.width = innerWidth;
@@ -358,7 +359,7 @@ const milestones = [
     {
         date: '2026-11-04',
         title: '收到她给我寄的快递了',
-        desc: '都是她用过的物品——好开心🥰'。
+        desc: '都是她用过的物品——好开心🥰',
     },
     {
         date: '2026-11-30',
@@ -369,6 +370,7 @@ const milestones = [
         date: '？-？-？',
         title: '待更新',
         desc: '待更新',
+        future: true
     }
     /* 未来节点示例：
     {
@@ -380,18 +382,34 @@ const milestones = [
     */
 ];
 
+/* 把日期字符串转成可比较的数字；无法解析的（如 '？-？-？'）排到最后 */
+function toTime(str) {
+    const s = String(str).trim();
+    if (!/^\d{4}(-\d{1,2}){0,2}$/.test(s)) return Infinity;
+    const t = new Date(s.replace(/-/g, '/')).getTime(); // 兼容各浏览器
+    return Number.isNaN(t) ? Infinity : t;
+}
+
 function formatDate(str) {
-    const [y, m, d] = String(str).split('-');
-    if (!m) return `${y} 年`;
-    if (!d) return `${y} 年 ${Number(m)} 月`;
-    return `${y} 年 ${Number(m)} 月 ${Number(d)} 日`;
+    const s = String(str).trim();
+    const parts = s.split('-');
+    if (!/^\d{4}(-\d{1,2}){0,2}$/.test(s)) return s; // '？-？-？' 原样输出
+
+    const y = Number(parts[0]);
+    if (parts.length === 1) return `${y} 年`;
+    const m = Number(parts[1]);
+    if (parts.length === 2) return `${y} 年 ${m} 月`;
+    const d = Number(parts[2]);
+    return `${y} 年 ${m} 月 ${d} 日`;
 }
 
 function renderTimeline() {
     const box = document.getElementById('timeline');
-    const list = milestones
-        .slice()
-        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const list = milestones.slice().sort((a, b) => {
+        const ta = toTime(a.date), tb = toTime(b.date);
+        if (ta === tb) return 0;
+        return ta - tb;
+    });
 
     box.innerHTML = list.map(m => `
         <article class="tl-item${m.future ? ' future' : ''}">

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<meta name="description" content="Zzj & Lwx · 星光记录我们的故事">
+<title>Zzj & Lwx · 岁岁无虞</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080d1b;--ink:#edf0fb;--muted:#aab4cf;--soft:#7f8ba9;
+  --pink:#efb9d1;--lav:#b8b5ff;--cyan:#9fdcf2;
+  --glass:rgba(20,27,51,.48);--glass-strong:rgba(20,27,51,.72);
+  --line:rgba(220,226,255,.13);--line-hi:rgba(231,233,255,.24);
+  --shadow:0 24px 80px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07);
+  --sidebar:264px;--sidebar-mini:82px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,"SF Pro Display","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;appearance:none;-webkit-appearance:none}
+button:focus{outline:none}
+button:focus-visible{outline:1px solid rgba(230,197,225,.55);outline-offset:2px}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.bg-base{position:fixed;inset:0;z-index:-5;background:
+ radial-gradient(ellipse at 18% 12%,rgba(87,92,177,.28),transparent 38%),
+ radial-gradient(ellipse at 84% 23%,rgba(64,112,160,.19),transparent 35%),
+ radial-gradient(ellipse at 50% 100%,rgba(91,56,126,.25),transparent 45%),
+ linear-gradient(145deg,#070b18 0%,#0b1023 46%,#0a0d1b 100%)}
+.aurora{position:fixed;z-index:-4;pointer-events:none;filter:blur(75px);opacity:.52;border-radius:50%;mix-blend-mode:screen}
+.aurora.a{width:42vw;height:34vw;min-width:320px;min-height:260px;left:-12vw;top:8vh;background:radial-gradient(ellipse,rgba(102,103,206,.4),transparent 68%);animation:auroraA 24s ease-in-out infinite alternate}
+.aurora.b{width:40vw;height:35vw;min-width:300px;min-height:250px;right:-12vw;top:38vh;background:radial-gradient(ellipse,rgba(65,145,185,.25),transparent 68%);animation:auroraB 29s ease-in-out infinite alternate}
+.aurora.c{width:38vw;height:30vw;min-width:280px;min-height:220px;left:35vw;bottom:-20vh;background:radial-gradient(ellipse,rgba(146,82,160,.24),transparent 70%);animation:auroraA 32s ease-in-out infinite alternate-reverse}
+@keyframes auroraA{from{transform:translate3d(-2vw,-2vh,0) rotate(-8deg) scale(.92)}to{transform:translate3d(8vw,5vh,0) rotate(12deg) scale(1.12)}}
+@keyframes auroraB{from{transform:translate3d(2vw,3vh,0) scale(1)}to{transform:translate3d(-8vw,-4vh,0) scale(1.18)}}
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;z-index:20;inset:0 auto 0 0;width:var(--sidebar);padding:24px 16px;
+ display:flex;flex-direction:column;gap:24px;
+ background:linear-gradient(160deg,rgba(19,25,48,.76),rgba(12,17,34,.58));
+ border-right:1px solid rgba(221,227,255,.12);backdrop-filter:blur(30px) saturate(145%);-webkit-backdrop-filter:blur(30px) saturate(145%);
+ box-shadow:12px 0 50px rgba(0,0,0,.16);transition:width .38s cubic-bezier(.2,.8,.2,1),transform .38s cubic-bezier(.2,.8,.2,1),padding .38s;
+}
+.sidebar.collapsed{width:var(--sidebar-mini);padding-inline:13px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px;min-height:48px;white-space:nowrap;overflow:hidden}
+.brand-mark{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:13px;color:#f5d6e5;background:linear-gradient(145deg,rgba(226,185,220,.2),rgba(133,155,228,.12));border:1px solid rgba(233,219,255,.22);box-shadow:0 0 28px rgba(167,142,225,.16);font-size:18px}
+.brand-copy{min-width:0;opacity:1;transition:opacity .2s}
+.brand-name{font-family:Georgia,serif;letter-spacing:1.6px;font-size:16px}
+.brand-sub{font-size:10px;letter-spacing:2px;color:var(--soft);margin-top:3px}
+.collapsed .brand-copy,.collapsed .nav-label,.collapsed .nav-caption,.collapsed .side-foot-copy{opacity:0;pointer-events:none;width:0}
+.nav-caption{padding:10px 12px 0;color:#7783a2;font-size:10px;letter-spacing:2.4px;text-transform:uppercase;white-space:nowrap;transition:opacity .2s}
+.nav-list{display:grid;gap:7px}
+.nav-btn{position:relative;width:100%;min-height:48px;display:flex;align-items:center;gap:14px;padding:0 13px;border:1px solid transparent;border-radius:14px;background:transparent;color:#aab5d0;text-align:left;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .25s;overflow:hidden;white-space:nowrap}
+.nav-btn:hover{background:rgba(220,225,255,.07);color:#fff;transform:translateX(2px)}
+.nav-btn:active{background:rgba(200,180,240,.14);color:#fff;transform:translateX(2px) scale(.985)}
+.nav-btn.active{color:#fff;background:linear-gradient(105deg,rgba(178,165,240,.17),rgba(125,170,213,.08));border-color:rgba(208,207,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.12)}
+.nav-btn.active:before{content:"";position:absolute;left:-1px;top:11px;bottom:11px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(#f0c5d9,#b5c8ff);box-shadow:0 0 12px rgba(220,190,255,.7)}
+.nav-icon{width:24px;flex:0 0 24px;text-align:center;font-size:17px}
+.nav-label{font-size:13px;letter-spacing:.4px;transition:opacity .2s}
+.sidebar-bottom{margin-top:auto;display:grid;gap:14px}
+.collapse-btn{width:100%;height:42px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035);color:#aab4cf;cursor:pointer;transition:.25s;letter-spacing:1px}
+.collapse-btn:hover{background:rgba(255,255,255,.08);color:white}
+.collapse-btn:active{background:rgba(200,180,240,.16);border-color:rgba(230,200,230,.35);transform:scale(.97)}
+.side-foot{display:flex;align-items:center;gap:10px;padding:10px 9px;color:#7884a2;font-size:10px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+.side-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#a9d8d9;box-shadow:0 0 12px #9dd5e2}
+.main{min-height:100vh;margin-left:var(--sidebar);padding:28px clamp(22px,4vw,64px) 50px;transition:margin-left .38s cubic-bezier(.2,.8,.2,1)}
+.app.is-collapsed .main{margin-left:var(--sidebar-mini)}
+.topbar{height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.mobile-menu{display:none;width:42px;height:42px;flex:0 0 auto;border:1px solid var(--line);border-radius:13px;background:var(--glass);color:white;backdrop-filter:blur(18px);cursor:pointer;transition:transform .2s,background .2s}
+.mobile-menu:active{background:rgba(200,180,240,.18);transform:scale(.94)}
+.crumb{color:#8792b0;font-size:12px;letter-spacing:1.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-date{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:#7884a2;font-size:11px;letter-spacing:1px}
+.page{display:none;max-width:1180px;margin:0 auto;animation:pageIn .48s cubic-bezier(.2,.7,.2,1) both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 46%,rgba(135,154,220,.035));border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);position:relative;overflow:hidden}
+.glass:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.075),transparent 24%,transparent 72%,rgba(173,184,255,.035));opacity:.8}
+.hero{min-height:min(610px,calc(100vh - 125px));display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:clamp(28px,5vw,76px);align-items:center;padding:clamp(28px,5vw,72px);border-radius:30px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#b9b8e9;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:24px}
+.eyebrow:before{content:"";width:28px;height:1px;background:linear-gradient(90deg,#d9b7dc,#8ebbd8)}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(42px,6.4vw,82px);letter-spacing:2px;line-height:1.05;margin:0 0 22px;background:linear-gradient(110deg,#fff 5%,#e7d5f1 52%,#a9c8e8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 12px 48px rgba(178,167,235,.12)}
+.hero-desc{font-size:clamp(14px,1.4vw,17px);color:#aab5d0;letter-spacing:2px;line-height:2;margin:0}
+.hero-quote{margin-top:40px;padding-left:17px;border-left:1px solid rgba(226,190,222,.5);color:#c6bdd9;font-family:Georgia,"Songti SC",serif;font-size:14px;letter-spacing:1px;line-height:2;min-height:28px;transition:opacity .5s}
+.hero-right{display:grid;gap:15px;align-content:center}
+.hero-orbit{aspect-ratio:1.18;max-height:350px;display:grid;place-items:center;position:relative}
+.pulse-ring{position:absolute;width:72%;aspect-ratio:1;border:1px solid rgba(230,196,222,.34);border-radius:50%;transform:scale(.42);opacity:0;animation:ringOut 6.4s cubic-bezier(.25,.6,.35,1) infinite}
+.pulse-ring.r2{animation-delay:2.13s}
+.pulse-ring.r3{animation-delay:4.26s}
+@keyframes ringOut{0%{transform:scale(.42);opacity:0}22%{opacity:.62}100%{transform:scale(1.04);opacity:0}}
+.heart-core{position:relative;width:44%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,rgba(218,202,240,.24),rgba(95,109,170,.13) 45%,rgba(27,34,65,.4));border:1px solid rgba(226,218,255,.2);box-shadow:0 0 65px rgba(151,138,220,.18),inset 0 0 35px rgba(255,255,255,.05);animation:coreBreath 6s ease-in-out infinite}
+@keyframes coreBreath{50%{transform:scale(1.045);box-shadow:0 0 90px rgba(151,138,220,.25),inset 0 0 40px rgba(255,255,255,.08)}}
+.heart-core svg{width:46%;height:auto;overflow:visible;filter:drop-shadow(0 0 10px rgba(238,178,210,.55))}
+.heart-core path{fill:#eebcd7;stroke:rgba(255,224,240,.6);stroke-width:1}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#e9d5f4;box-shadow:0 0 12px 3px rgba(214,183,255,.5);opacity:.7;animation:sparkFloat 7.5s ease-in-out infinite}
+.spark.s1{left:12%;top:24%}
+.spark.s2{right:14%;top:32%;width:4px;height:4px;background:#a9d9e8;box-shadow:0 0 12px 3px rgba(160,210,235,.45);animation-delay:1.5s}
+.spark.s3{left:23%;bottom:17%;width:3px;height:3px;animation-delay:2.8s}
+.spark.s4{right:20%;bottom:22%;animation-delay:4.1s}
+@keyframes sparkFloat{0%,100%{transform:translateY(0) scale(1);opacity:.4}50%{transform:translateY(-13px) scale(1.3);opacity:.95}}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:8px 0 24px}
+.section-kicker{font-size:10px;letter-spacing:3px;color:#a9a8d7;margin-bottom:8px}
+.section-title{font-size:clamp(24px,3vw,34px);font-weight:400;letter-spacing:2px;margin:0;color:#edf0fb}
+.section-sub{font-size:12px;color:#8792af;letter-spacing:1px;margin-top:8px}
+.panel{border-radius:24px;padding:clamp(20px,3vw,34px)}
+.timer-panel{text-align:center;padding:clamp(26px,4vw,48px)}
+.timer-title{font-size:clamp(18px,2.4vw,25px);font-weight:400;letter-spacing:3px;color:#d9dced}
+.avatar-group{display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,34px);margin:34px 0 28px}
+.avatar{width:clamp(68px,8vw,100px);height:clamp(68px,8vw,100px);object-fit:cover;border-radius:50%;border:1px solid rgba(235,220,255,.4);padding:4px;background:linear-gradient(145deg,rgba(238,196,222,.3),rgba(137,174,225,.14));box-shadow:0 10px 34px rgba(0,0,0,.25),0 0 30px rgba(188,163,221,.12)}
+.heart-wrap{width:76px;height:70px;position:relative;display:grid;place-items:center;flex:0 0 auto;animation:heartFloat 5s ease-in-out infinite}
+@keyframes heartFloat{50%{transform:translateY(-5px) scale(1.04)}}
+.heart-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(235,172,204,.25))}
+.heart-svg path{fill:rgba(211,144,184,.08);stroke:rgba(240,191,218,.75);stroke-width:1.2}
+.heart-word{position:absolute;color:#e7bfd5;font-family:Georgia,serif;font-size:12px;letter-spacing:1px}
+.time-display{font-size:clamp(17px,2.1vw,25px);line-height:1.9;letter-spacing:1px;color:#f0e5f1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.total-display{margin-top:13px;color:#8f9ab7;font-size:13px;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.8}
+.timer-note{margin-top:30px;color:#76829f;font-size:11px;letter-spacing:1.5px;line-height:1.9}
+.calendar-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.75fr);gap:18px;align-items:start}
+.calendar-panel{padding:clamp(17px,2.5vw,28px)}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.month-title{font-size:18px;letter-spacing:2px;color:#e6e8f5}
+.month-nav{display:flex;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:#d8dff1;cursor:pointer;transition:.2s}
+.icon-btn:hover{background:rgba(190,181,238,.13);border-color:var(--line-hi)}
+.icon-btn:active{background:rgba(210,180,235,.22);border-color:rgba(235,205,235,.45);transform:scale(.93)}
+.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.weekdays div{text-align:center;color:#7683a1;font-size:10px;letter-spacing:1px;padding:8px 0}
+.day-cell{min-height:clamp(54px,6vw,76px);border:1px solid rgba(225,229,255,.07);border-radius:12px;background:rgba(255,255,255,.022);padding:8px 5px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;position:relative;overflow:hidden}
+.day-cell:hover{background:rgba(185,180,239,.1);border-color:rgba(205,197,255,.24);transform:translateY(-1px)}
+.day-cell:active{background:rgba(210,175,225,.2);border-color:rgba(235,205,235,.4);transform:scale(.94)}
+.day-cell.other{opacity:.34}
+.day-cell.today{border-color:rgba(155,205,232,.55);background:rgba(125,173,205,.1)}
+.day-cell.selected{outline:1px solid rgba(230,197,225,.75);background:rgba(202,167,211,.13)}
+.day-cell.birthday:after{content:"";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#efb9d1;box-shadow:0 0 9px #efb9d1}
+.solar-day{font-size:14px;color:#e5e9f7;font-variant-numeric:tabular-nums}
+.lunar-day{font-size:9px;color:#8794b2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-cell.birthday .lunar-day{color:#efc0d7}
+.calendar-side{display:grid;gap:14px}
+.date-detail{min-height:145px}
+.detail-label{font-size:10px;color:#8d98b4;letter-spacing:2px;margin-bottom:13px}
+.detail-date{font-size:17px;color:#e8e9f7;margin-bottom:8px}
+.detail-lunar{font-size:12px;color:#9da8c3}
+.birthday-list{display:grid;gap:12px}
+.birthday-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+.birthday-name{font-size:12px;color:#dce1f1}
+.birthday-count{font-size:11px;color:#d7b8d7;font-variant-numeric:tabular-nums;text-align:right}
+.birthday-age{font-size:10px;color:#8190ad;margin-top:4px;text-align:right}
+.timeline-panel{padding:clamp(22px,3vw,38px)}
+.timeline{position:relative;max-width:820px;margin:0 auto;padding:10px 0}
+.timeline:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(transparent,rgba(201,195,241,.38) 8%,rgba(201,195,241,.2) 92%,transparent)}
+.tl-item{position:relative;width:50%;padding:0 42px 0 0;margin:0 0 42px;text-align:right;opacity:0;transform:translateY(12px);transition:opacity .65s,transform .65s}
+.tl-item:nth-child(even){margin-left:50%;padding:0 0 0 42px;text-align:left}
+.tl-item.visible{opacity:1;transform:none}
+.tl-item:after{content:"";position:absolute;right:-5px;top:8px;width:9px;height:9px;border-radius:50%;background:#10172b;border:1px solid #e8bfd5;box-shadow:0 0 13px rgba(235,185,215,.5)}
+.tl-item:nth-child(even):after{right:auto;left:-5px}
+.tl-date{font-size:11px;letter-spacing:1.5px;color:#e4bcd3;margin-bottom:8px}
+.tl-title{font-size:16px;font-weight:400;letter-spacing:.5px;color:#e8eaf6;margin:0 0 7px}
+.tl-desc{font-size:12px;color:#9aa5c0;line-height:1.8;margin:0}.tl-item.future .tl-date{color:#8792af}.tl-item.future:after{border-style:dashed;border-color:#8792af;box-shadow:none}
+.letter-stage{min-height:470px;display:grid;place-items:center;padding:clamp(24px,5vw,64px);border-radius:26px}
+.letter-cover{text-align:center;max-width:500px}
+.letter-seal{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto 24px;border:1px solid rgba(232,194,221,.34);background:radial-gradient(circle,rgba(213,176,217,.16),rgba(255,255,255,.02));box-shadow:0 0 45px rgba(190,157,212,.12);font-size:27px;color:#e7bfd6}
+.letter-cover h3{font-family:Georgia,"Songti SC",serif;font-weight:400;font-size:24px;letter-spacing:4px;margin:0 0 14px;color:#eee5f2}
+.letter-cover p{font-size:12px;color:#8792af;letter-spacing:1.5px;margin:0 0 30px}
+.primary-btn{border:1px solid rgba(232,194,221,.4);border-radius:13px;padding:12px 26px;background:linear-gradient(110deg,rgba(208,164,203,.16),rgba(129,158,209,.1));color:#f0d7e5;letter-spacing:2px;cursor:pointer;transition:.25s;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.primary-btn:hover{transform:translateY(-2px);border-color:rgba(238,211,235,.7);box-shadow:0 10px 30px rgba(151,123,180,.17)}
+.primary-btn:active{transform:translateY(0) scale(.97);background:linear-gradient(110deg,rgba(220,175,215,.28),rgba(140,170,220,.18));border-color:rgba(240,215,238,.75)}
+.letter-content{display:none;width:min(100%,660px);font-family:Georgia,"Songti SC","STSong",serif;font-size:clamp(14px,1.4vw,17px);line-height:2.1;letter-spacing:.5px;color:#d9d9ea}
+.letter-line{min-height:1.7em;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.letter-line.right{text-align:right;margin-top:20px;color:#e6c6d9}
+.cursor{display:inline-block;width:7px;height:17px;background:#b9c9e8;vertical-align:text-bottom;animation:blink .8s steps(2) infinite}.letter-done{display:none;margin-top:22px;text-align:right}
+@keyframes blink{50%{opacity:0}}
+.mobile-scrim{display:none}
+.footer{padding:24px 0 0;text-align:center;color:#66728f;font-size:10px;letter-spacing:2px}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;min-height:0;gap:22px}
+ .hero-right{grid-template-columns:1fr;align-items:center}
+ .hero-orbit{max-height:230px}
+ .hero-quote{margin-top:26px}
+ .calendar-layout{grid-template-columns:1fr}.calendar-side{grid-template-columns:1fr 1fr}
+}
+@media(max-width:680px){
+ :root{--sidebar:264px}
+ .sidebar{width:min(82vw,300px);transform:translateX(-105%);padding:22px 16px}
+ .sidebar.mobile-open{transform:translateX(0)}
+ .sidebar.collapsed{width:min(82vw,300px);padding:22px 16px}
+ .sidebar.collapsed .brand-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-caption,.sidebar.collapsed .side-foot-copy{opacity:1;width:32px;pointer-events:auto}
+ .sidebar.collapsed .brand-copy{width:auto}
+ .main,.app.is-collapsed .main{margin-left:0;padding:16px 14px 34px}
+ .topbar{margin-bottom:16px;height:44px;gap:8px}
+ .mobile-menu{display:block}
+ .crumb{margin-right:auto;margin-left:0;font-size:10.5px;letter-spacing:1px;flex:1 1 auto}
+ .top-date{font-size:9px;letter-spacing:.6px;white-space:nowrap;flex:0 0 auto}
+ .mobile-scrim{display:block;position:fixed;inset:0;background:rgba(3,5,14,.58);z-index:19;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(3px)}
+ .mobile-scrim.show{opacity:1;pointer-events:auto}
+ .hero{padding:28px 22px;border-radius:23px;gap:10px}.hero h1{font-size:48px}.hero-desc{font-size:13px;letter-spacing:1.4px}.hero-quote{font-size:12px;margin-top:24px}
+ .hero-right{grid-template-columns:1fr;gap:6px}.hero-orbit{aspect-ratio:1.7;max-height:180px}.pulse-ring{width:54%}.heart-core{width:34%}
+ .section-head{margin:6px 2px 17px}.section-title{font-size:25px}.section-sub{font-size:10px}
+ .panel{border-radius:19px;padding:18px 14px}.timer-panel{padding:25px 14px}.avatar-group{gap:12px;margin:28px 0 22px}.avatar{width:68px;height:68px}.heart-wrap{width:55px;height:52px}
+ .time-display{font-size:16px;letter-spacing:0;line-height:2.1}.total-display{font-size:11px}
+ .calendar-side{grid-template-columns:1fr}.calendar-toolbar{margin-bottom:14px}.weekdays,.calendar-grid{gap:4px}.day-cell{min-height:55px;border-radius:9px;padding:7px 2px}.solar-day{font-size:13px}.lunar-day{font-size:8px}
+ .timeline:before{left:7px}.tl-item,.tl-item:nth-child(even){width:100%;margin-left:0;padding:0 0 0 29px;text-align:left;margin-bottom:32px}.tl-item:after,.tl-item:nth-child(even):after{left:3px;right:auto}
+ .letter-stage{min-height:440px;padding:24px 18px}.letter-cover h3{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .tl-item{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-base"></div><div class="aurora a"></div><div class="aurora b"></div><div class="aurora c"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="主导航">
+    <div class="brand"><div class="brand-mark">✧</div><div class="brand-copy"><div class="brand-name">Luvwx</div><div class="brand-sub">空间</div></div></div>
+    <div class="nav-caption">导航</div>
+    <nav class="nav-list">
+      <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span><span class="nav-label">首页</span></button>
+      <button class="nav-btn" data-page="timer"><span class="nav-icon">♡</span><span class="nav-label">相伴计时</span></button>
+      <button class="nav-btn" data-page="calendar"><span class="nav-icon">▦</span><span class="nav-label">纪念日历</span></button>
+      <button class="nav-btn" data-page="timeline"><span class="nav-icon">✧</span><span class="nav-label">时光里程碑</span></button>
+      <button class="nav-btn" data-page="letter"><span class="nav-icon">✉</span><span class="nav-label">一封信</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="collapse-btn" id="collapseBtn" aria-label="收起导航栏" title="收起 / 展开导航">收起导航</button>
+      <div class="side-foot"><span class="side-dot"></span><span class="side-foot-copy">星空下的故事</span></div>
+    </div>
+  </aside>
+  <div class="mobile-scrim" id="scrim"></div>
+  <main class="main">
+    <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="打开导航">☰</button><div class="crumb" id="crumb">空间 / 首页</div><div class="top-date" id="topDate"></div></header>
+
+    <section class="page active" id="page-home">
+      <div class="hero glass">
+        <div class="hero-left">
+          <div class="eyebrow">属于我们的共同记忆</div>
+          <h1>Zzj <span style="font-size:.55em;color:#d8c6e8">&</span><br>Lwx</h1>
+          <p class="hero-desc">属于我们的故事才刚刚开始<br>愿每一次抬头，都有星光作伴。</p>
+          <div class="hero-quote" id="randomTip">岁岁无虞，岁岁与你。</div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-orbit">
+            <span class="spark s1"></span>
+            <span class="spark s2"></span>
+            <span class="spark s3"></span>
+            <span class="spark s4"></span>
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring r2"></div>
+            <div class="pulse-ring r3"></div>
+            <div class="heart-core">
+              <svg viewBox="0 0 100 90" aria-hidden="true">
+                <path d="M50 22C28 8 8 26 12 50C16 74 50 86 50 86C50 86 84 74 88 50C92 26 72 8 50 22Z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">同一片星空下 · Zzj & Lwx</div>
+    </section>
+
+    <section class="page" id="page-timer">
+      <div class="section-head"><div><div class="section-kicker">相伴时光</div><h2 class="section-title">相伴计时</h2><div class="section-sub">从某个特别的夜晚开始，时间有了新的意义。</div></div></div>
+      <div class="timer-panel glass panel">
+        <div class="timer-title">我们在一起已经</div>
+        <div class="avatar-group">
+          <img class="avatar" src="avatar-left.jpg" alt="Zzj头像">
+          <div class="heart-wrap"><svg class="heart-svg" viewBox="0 0 100 90"><path d="M50 22C28 8 8 26 12 50C16 74 50 86 50 86C50 86 84 74 88 50C92 26 72 8 50 22Z"/></svg><span class="heart-word">Love</span></div>
+          <img class="avatar" src="avatar-right.jpg" alt="Lwx头像">
+        </div>
+        <div class="time-display" id="timeDisplay" aria-live="off">正在计算…</div>
+        <div class="total-display" id="totalTimeDisplay"></div>
+        <div class="timer-note">我们的故事开始于 · 2026.09.30 · 22:00:00<br>Zzj 与 Lwx</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-calendar">
+      <div class="section-head"><div><div class="section-kicker">值得纪念的日子</div><h2 class="section-title">纪念日历</h2><div class="section-sub">公历与农历同行，重要的日子都值得被记住。</div></div></div>
+      <div class="calendar-layout">
+        <div class="calendar-panel glass panel">
+          <div class="calendar-toolbar"><div class="month-title" id="ymTitle">—</div><div class="month-nav"><button class="icon-btn" id="prevBtn" aria-label="上个月">‹</button><button class="icon-btn" id="todayBtn" aria-label="回到本月">•</button><button class="icon-btn" id="nextBtn" aria-label="下个月">›</button></div></div>
+          <div class="weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+          <div class="calendar-grid" id="calGrid"></div>
+        </div>
+        <div class="calendar-side">
+          <div class="date-detail glass panel"><div class="detail-label">SELECTED DATE / 日期详情</div><div class="detail-date" id="dateText">—</div><div class="detail-lunar" id="lunarText">—</div></div>
+          <div class="glass panel"><div class="detail-label">BIRTHDAYS / 生日倒计时</div><div class="birthday-list" id="birthdayList"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-timeline">
+      <div class="section-head"><div><div class="section-kicker">我们的回忆</div><h2 class="section-title">时光里程碑</h2><div class="section-sub">想要将我们的里程碑一直续写下去……</div></div></div>
+      <div class="timeline-panel glass panel"><div class="timeline" id="timeline"></div></div>
+    </section>
+
+    <section class="page" id="page-letter">
+      <div class="section-head"><div><div class="section-kicker">给你的信</div><h2 class="section-title">一封予以 Lwx 的信</h2><div class="section-sub">有些话，想慢慢写给你。</div></div></div>
+      <div class="letter-stage glass">
+        <div class="letter-cover" id="cover"><div class="letter-seal">✉</div><h3>Lwx 亲启</h3><p>当你准备好时，再轻轻拆开这封信。</p><button class="primary-btn" id="openBtn">拆开这封信　✧</button></div>
+        <div class="letter-content" id="letter"><div id="linesContainer"></div><span class="cursor" id="cursor"></span><div class="letter-done" id="letterDone"><button class="primary-btn" id="letterDoneBtn">收下　✧</button></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const lunarInfo = [
+0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0
+];
+const Gan=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"],Zhi=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const lunarDayCN=["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+function inLunarRange(y){return y>=1900&&y<1900+lunarInfo.length}
+function leapMonth(y){return inLunarRange(y)?lunarInfo[y-1900]&15:0}
+function leapDays(y){return leapMonth(y)?((lunarInfo[y-1900]&0x10000)?30:29):0}
+function monthDays(y,m){return (lunarInfo[y-1900]&(0x10000>>m))?30:29}
+function lYearDays(y){let sum=348;for(let bit=0x8000;bit>8;bit>>=1)sum+=(lunarInfo[y-1900]&bit)?1:0;return sum+leapDays(y)}
+const lunarEpoch=Date.UTC(1900,0,31), lunarRangeDays=lunarInfo.reduce((sum,_,i)=>sum+lYearDays(i+1900),0);
+function dayNumber(d){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+function solarToLunar(date){
+ let offset=dayNumber(date)-lunarEpoch/86400000;
+ if(offset<0||offset>=lunarRangeDays)return {year:date.getFullYear(),month:date.getMonth()+1,day:date.getDate(),isLeap:false,gzYear:"",cnDay:""};
+ let y=1900,yearDays=0;
+ while(y<2050&&offset>= (yearDays=lYearDays(y))){offset-=yearDays;y++}
+ const leap=leapMonth(y);let month=1,isLeap=false,days=0;
+ for(;month<=12;month++){
+   if(leap&&month===leap+1&&!isLeap){month--;isLeap=true;days=leapDays(y)}
+   else days=monthDays(y,month);
+   if(offset<days)break;
+   offset-=days;
+   if(isLeap&&month===leap+1)isLeap=false;
+ }
+ const day=offset+1;
+ return {year:y,month,isLeap,day,gzYear:Gan[(y-4)%10]+Zhi[(y-4)%12],cnDay:lunarDayCN[day-1]||""};
+}
+function fromLunar(year,month,day){
+ if(!inLunarRange(year)||month<1||month>12)throw new RangeError("农历年份或月份超出支持范围");
+ if(day<1||day>monthDays(year,month))throw new RangeError("农历日期无效");
+ let offset=0;
+ for(let y=1900;y<year;y++)offset+=lYearDays(y);
+ const leap=leapMonth(year);
+ for(let m=1;m<month;m++){offset+=monthDays(year,m);if(leap===m)offset+=leapDays(year)}
+ offset+=day-1;
+ const dt=new Date(lunarEpoch+offset*86400000);
+ return new Date(dt.getUTCFullYear(),dt.getUTCMonth(),dt.getUTCDate(),12);
+}
+function getNextBirthday(item,base=new Date()){
+ const today=dayNumber(base),year=base.getFullYear();
+ const make=y=>item.kind==="solar"?new Date(y,item.month-1,item.day,12):fromLunar(y,item.month,item.day);
+ let target=make(year);
+ if(dayNumber(target)<today)target=make(year+1);
+ return target;
+}
+function ageAt(item,base=new Date()){
+ const y=base.getFullYear(),birthYear=item.birthYear;
+ const thisDate=item.kind==="solar"?new Date(y,item.month-1,item.day,12):fromLunar(y,item.month,item.day);
+ return y-birthYear-(dayNumber(base)<dayNumber(thisDate)?1:0);
+}
+const birthdays=[
+ {name:"Zzj",kind:"solar",birthYear:2008,month:6,day:11,display:"公历 6 月 11 日"},
+ {name:"Lwx",kind:"lunar",birthYear:2012,month:4,day:19,display:"农历四月十九"}
+];
+const $=id=>document.getElementById(id);
+const app=$("app"),sidebar=$("sidebar"),scrim=$("scrim");
+function setPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ const labels={home:"首页",timer:"相伴计时",calendar:"纪念日历",timeline:"时光里程碑",letter:"一封信"};
+ $("crumb").textContent="空间 / "+labels[name];
+ sidebar.classList.remove("mobile-open");scrim.classList.remove("show");
+ if(name==="timeline")observeTimeline();
+}
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>setPage(btn.dataset.page)));
+$("collapseBtn").addEventListener("click",()=>{
+ if(innerWidth<=680){
+  sidebar.classList.remove("mobile-open");
+  scrim.classList.remove("show");
+  return;
+ }
+ const collapsed=sidebar.classList.toggle("collapsed");
+ app.classList.toggle("is-collapsed",collapsed);
+ $("collapseBtn").textContent=collapsed?"展开导航":"收起导航";
+ $("collapseBtn").setAttribute("aria-label",collapsed?"展开导航栏":"收起导航栏");
+});
+$("mobileMenu").addEventListener("click",()=>{sidebar.classList.add("mobile-open");scrim.classList.add("show")});
+scrim.addEventListener("click",()=>{sidebar.classList.remove("mobile-open");scrim.classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){sidebar.classList.remove("mobile-open");scrim.classList.remove("show")}});
+function updateTopDate(){const d=new Date();$("topDate").textContent=d.getFullYear()+" . "+String(d.getMonth()+1).padStart(2,"0")+" . "+String(d.getDate()).padStart(2,"0")}
+updateTopDate();setInterval(updateTopDate,60000);
+
+/* Timer */
+const startDate=new Date(2026,8,30,22,0,0);
+function addMonthsClamped(date,months){
+ const y=date.getFullYear(),m=date.getMonth()+months,day=date.getDate();
+ const first=new Date(y,m,1,date.getHours(),date.getMinutes(),date.getSeconds(),date.getMilliseconds());
+ const last=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ first.setDate(Math.min(day,last));return first;
+}
+function durationParts(now){
+ if(now<startDate)return {future:true};
+ let years=0;while(addMonthsClamped(startDate,(years+1)*12)<=now)years++;
+ let cursor=addMonthsClamped(startDate,years*12),months=0;
+ while(addMonthsClamped(cursor,months+1)<=now)months++;
+ cursor=addMonthsClamped(cursor,months);
+ let days=0;
+ while(true){const next=new Date(cursor);next.setDate(next.getDate()+1);if(next<=now){cursor=next;days++}else break}
+ const rem=Math.max(0,now-cursor),hours=Math.floor(rem/3600000),minutes=Math.floor(rem/60000)%60,seconds=Math.floor(rem/1000)%60;
+ return {years,months,days,hours,minutes,seconds,totalSeconds:Math.floor((now-startDate)/1000)};
+}
+function renderTimer(){
+ const d=durationParts(new Date());
+ if(d.future){$("timeDisplay").textContent="距离开始还有 "+Math.ceil((startDate-Date.now())/1000)+" 秒";return}
+ $("timeDisplay").textContent=`${d.years} 年 · ${d.months} 月 · ${d.days} 日 · ${String(d.hours).padStart(2,"0")} : ${String(d.minutes).padStart(2,"0")} : ${String(d.seconds).padStart(2,"0")}`;
+ const totalDays=Math.floor((Date.now()-startDate)/86400000);
+ $("totalTimeDisplay").textContent=`累计 ${totalDays.toLocaleString("zh-CN")} 天　·　${Math.floor(d.totalSeconds/3600).toLocaleString("zh-CN")} 小时　·　${Math.floor(d.totalSeconds/60).toLocaleString("zh-CN")} 分钟　·　${d.totalSeconds.toLocaleString("zh-CN")} 秒`;
+}
+let timerHandle;
+function scheduleTimer(){clearTimeout(timerHandle);renderTimer();timerHandle=setTimeout(scheduleTimer,1000-(Date.now()%1000)+8)}
+scheduleTimer();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleTimer()});
+window.addEventListener("focus",scheduleTimer);
+
+/* Calendar */
+let viewYear=new Date().getFullYear(),viewMonth=new Date().getMonth(),selectedDate=new Date();
+function fmtSolar(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function birthdayOn(d){
+ return birthdays.some(b=>{
+  if(b.kind==="solar")return d.getMonth()+1===b.month&&d.getDate()===b.day;
+  const lu=solarToLunar(d);return !lu.isLeap&&lu.month===b.month&&lu.day===b.day;
+ });
+}
+function renderDateInfo(d){
+ selectedDate=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
+ const lu=solarToLunar(selectedDate);
+ $("dateText").textContent=fmtSolar(selectedDate);
+ $("lunarText").textContent=lu.gzYear?`农历：${lu.gzYear}年 ${lu.isLeap?"闰":""}${lu.month}月${lu.cnDay}`:"农历日期超出支持范围";
+}
+function renderBirthdays(){
+ const now=new Date(),box=$("birthdayList");box.innerHTML="";
+ birthdays.forEach(item=>{
+  const next=getNextBirthday(item,now),diff=dayNumber(next)-dayNumber(now),age=ageAt(item,now);
+  const el=document.createElement("div");el.className="birthday-item";
+  const left=document.createElement("div"),right=document.createElement("div");
+  const name=document.createElement("div");name.className="birthday-name";name.textContent="🎂 "+item.name;
+  const type=document.createElement("div");type.className="birthday-age";type.style.textAlign="left";type.textContent=item.display+" · "+age+" 岁";
+  left.append(name,type);
+  const count=document.createElement("div");count.className="birthday-count";count.textContent=diff===0?"就是今天 ✨":`还有 ${diff} 天`;
+  const date=document.createElement("div");date.className="birthday-age";date.textContent=fmtSolar(next);
+  right.append(count,date);el.append(left,right);box.append(el);
+ });
+}
+function renderCalendar(){
+ $("ymTitle").textContent=`${viewYear} 年 ${viewMonth+1} 月`;
+ const grid=$("calGrid");grid.innerHTML="";
+ const first=new Date(viewYear,viewMonth,1,12),last=new Date(viewYear,viewMonth+1,0,12),start=first.getDay(),today=new Date();
+ const total=Math.ceil((start+last.getDate())/7)*7;
+ for(let i=0;i<total;i++){
+  const day=i-start+1,dt=new Date(viewYear,viewMonth,day,12),lu=solarToLunar(dt);
+  const cell=document.createElement("button");cell.type="button";cell.className="day-cell";
+  if(dt.getMonth()!==viewMonth)cell.classList.add("other");
+  if(dayNumber(dt)===dayNumber(today))cell.classList.add("today");
+  if(birthdayOn(dt))cell.classList.add("birthday");
+  if(dayNumber(dt)===dayNumber(selectedDate))cell.classList.add("selected");
+  const solar=document.createElement("div");solar.className="solar-day";solar.textContent=dt.getDate();
+  const lunar=document.createElement("div");lunar.className="lunar-day";lunar.textContent=lu.cnDay||"";
+  cell.append(solar,lunar);cell.addEventListener("click",()=>{renderDateInfo(dt);renderCalendar()});grid.append(cell);
+ }
+}
+$("prevBtn").addEventListener("click",()=>{viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--}renderCalendar()});
+$("nextBtn").addEventListener("click",()=>{viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++}renderCalendar()});
+$("todayBtn").addEventListener("click",()=>{const n=new Date();viewYear=n.getFullYear();viewMonth=n.getMonth();renderDateInfo(n);renderCalendar()});
+renderDateInfo(new Date());renderCalendar();renderBirthdays();setInterval(renderBirthdays,60000);
+
+/* Timeline */
+const milestones=[
+ {date:"2026-09-20",title:"我们相识了",desc:"那天聊到了很晚..🥱"},
+ {date:"2026-09-30",title:"我们在一起了",desc:"本来还以为会表白失败，算是双向奔赴了吧😅"},
+ {date:"2026-10-19",title:"刷新了最长通话记录",desc:"那天居然打了18个小时的电话🥳"},
+ {date:"2026-10-30",title:"在一起一个月了",desc:"纪念日🥳"},
+ {date:"2026-11-04",title:"收到她给我寄的快递了",desc:"都是她用过的物品——好开心🥰"},
+ {date:"2026-11-30",title:"在一起两个月了",desc:"纪念日🥳"},
+ {date:"？-？-？",title:"待更新",desc:"待更新",future:true}
+];
+let timelineObserver;
+function observeTimeline(){
+ const items=document.querySelectorAll(".tl-item");
+ if(!("IntersectionObserver"in window)){items.forEach(el=>el.classList.add("visible"));return}
+ if(timelineObserver)timelineObserver.disconnect();
+ timelineObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");timelineObserver.unobserve(entry.target)}}),{threshold:.12});
+ items.forEach(el=>timelineObserver.observe(el));
+}
+$("timeline").innerHTML=milestones.map(m=>`<article class="tl-item${m.future?" future":""}"><time class="tl-date"${m.future?"":` datetime="${m.date}"`}>${m.future?m.date:m.date.replaceAll("-"," . ")}</time><h3 class="tl-title">${m.title}</h3><p class="tl-desc">${m.desc}</p></article>`).join("");
+
+/* Letter */
+const letterLines=["致 Lwx：","不知道你何时会翻开这封信。","没能早点来到你身边，我一直心存遗憾。","和你在一起的每个瞬间，我都觉得很幸福。","我喜欢听你分享生活里琐碎的事；","我喜欢你俏皮可爱的瞬间；","我喜欢你温柔纯粹的性子；","我喜欢你的一切。","我才情浅薄，不善言辞，","但字里行间流露的，却是我最真实的情感","—— Zzj"];
+let letterStarted=false,letterTimer=null;
+$("openBtn").addEventListener("click",()=>{
+ if(letterStarted)return;letterStarted=true;$("cover").style.display="none";$("letter").style.display="block";
+ const box=$("linesContainer");let row=0,col=0;
+ const nodes=letterLines.map((line,i)=>{const div=document.createElement("div");div.className="letter-line"+(i===letterLines.length-1?" right":"");box.append(div);return div});
+ function typeNext(){
+  if(row>=letterLines.length){$("cursor").style.display="none";$("letterDone").style.display="block";return}
+  const current=letterLines[row];nodes[row].textContent=current.slice(0,col+1);col++;
+  if(col>=current.length){row++;col=0;letterTimer=setTimeout(typeNext,560)}else letterTimer=setTimeout(typeNext,62);
+ }
+ letterTimer=setTimeout(typeNext,350);
+});
+$("letterDoneBtn").addEventListener("click",()=>setPage("home"));
+
+/* Starfield */
+(function initSky(){
+ const canvas=$("sky"),ctx=canvas.getContext("2d");if(!ctx)return;
+ let w=0,h=0,dpr=1,stars=[],meteors=[],raf=0,lastMeteor=0,last=0;
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function resize(){dpr=Math.min(devicePixelRatio||1,1.6);w=innerWidth;h=innerHeight;canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(260,Math.floor(w*h/5200))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*.9+.2,p:Math.random()*6.28,s:Math.random()*.18+.035,a:.25+Math.random()*.45}))}
+ function frame(t){
+  if(document.hidden){raf=0;return}
+  const dt=Math.min(34,t-(last||t));last=t;ctx.clearRect(0,0,w,h);
+  for(const s of stars){s.p+=dt*.0007;const alpha=s.a*(.72+Math.sin(s.p)*.28);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(218,226,255,${alpha})`;ctx.fill();s.y+=s.s*dt*.035;if(s.y>h+2){s.y=-2;s.x=Math.random()*w}}
+  if(!reduce&&t-lastMeteor>6500+Math.random()*5000){lastMeteor=t;meteors.push({x:w*(.68+Math.random()*.28),y:h*Math.random()*.28,vx:-2.2-Math.random()*1.8,vy:1.3+Math.random()*1.5,len:55+Math.random()*65,life:1})}
+  for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];const g=ctx.createLinearGradient(m.x,m.y,m.x+m.len,m.y-m.len*.65);g.addColorStop(0,`rgba(239,231,255,${m.life*.7})`);g.addColorStop(1,"rgba(239,231,255,0)");ctx.strokeStyle=g;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.x+m.len,m.y-m.len*.65);ctx.stroke();m.x+=m.vx;m.y+=m.vy;m.life-=.012;if(m.life<=0)meteors.splice(i,1)}
+  raf=requestAnimationFrame(frame);
+ }
+ resize();window.addEventListener("resize",resize,{passive:true});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0}else if(!raf){last=0;raf=requestAnimationFrame(frame)}});
+ raf=requestAnimationFrame(frame);
+})();
+const quotes=["岁岁无虞，岁岁与你。","漫天星光，不及你半分。","星星见证我们的相遇。","朝朝暮暮，期许皆是你。","山河辽阔，有幸与你相逢。","愿我们慢慢走过岁岁年年。","世间万般美好，都不及你。","晚风与星光，都替我想念你。"];
+let quoteIndex=0;setInterval(()=>{const el=$("randomTip");el.style.opacity=0;setTimeout(()=>{quoteIndex=(quoteIndex+1)%quotes.length;el.textContent=quotes[quoteIndex];el.style.opacity=1},450)},5000);
+</script>
+</body>
+</html>
